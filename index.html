@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Workshop | Submit your project</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f7f5f0;
+            color: #142b4a;
+            font: 16px system-ui, sans-serif;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px
+        }
+
+        main {
+            width: min(100%, 560px);
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 16px 60px #142b4a15
+        }
+
+        header {
+            background: #142b4a;
+            color: white;
+            padding: 36px
+        }
+
+        small {
+            color: #e7b879;
+            letter-spacing: 2px;
+            font-weight: 700
+        }
+
+        h1 {
+            font-size: 36px;
+            line-height: 1.1;
+            margin: 16px 0
+        }
+
+        header p {
+            color: #dce5f0
+        }
+
+        form {
+            padding: 32px;
+            display: grid;
+            gap: 12px
+        }
+
+        label {
+            font-weight: 650
+        }
+
+        input {
+            font: inherit;
+            padding: 14px;
+            border: 1px solid #cbd3df;
+            border-radius: 9px;
+            width: 100%;
+            margin-bottom: 8px
+        }
+
+        input:focus {
+            outline: 2px solid #5477a0
+        }
+
+        button {
+            background: #142b4a;
+            color: white;
+            border: 0;
+            border-radius: 10px;
+            padding: 15px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        button:disabled {
+            opacity: .6
+        }
+
+        #status {
+            margin: 0;
+            line-height: 1.5
+        }
+
+        footer {
+            text-align: center;
+            padding: 0 24px 24px;
+            color: #64748b;
+            font-size: 13px
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <small>AI WEB DEVELOPMENT WORKSHOP</small>
+            <h1>Submit your project.</h1>
+            <p>From an idea to a live website.</p>
+            <small>RANEEM SHEHADEH</small>
+        </header>
+        <form id="submission">
+            <p>Congratulations on building your website! Share your project below.</p>
+            <label for="name">Full name *</label>
+            <input id="name" name="name" required maxlength="120" autocomplete="name" placeholder="Your full name">
+            <label for="live">Live website URL *</label>
+            <input id="live" name="live" type="url" required maxlength="2000"
+                placeholder="https://your-project.vercel.app">
+            <label for="github">GitHub repository URL *</label>
+            <input id="github" name="github" type="url" required maxlength="2000"
+                placeholder="https://github.com/username/project">
+            <button>Submit project</button>
+            <p id="status" role="status" aria-live="polite"></p>
+        </form>
+        <footer>Build. Learn. Create.</footer>
+    </main>
+    <script>
+        const ENDPOINT = 'PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+        const form = document.querySelector('form'),
+            status = document.querySelector('#status'),
+            button = form.querySelector('button');
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!ENDPOINT.startsWith('https://script.google.com/')) {
+                status.textContent = 'Submission service is not configured yet.';
+                return;
+            }
+            const data = Object.fromEntries(new FormData(form));
+            try {
+                const live = new URL(data.live),
+                    git = new URL(data.github);
+                if (!['https:', 'http:'].includes(live.protocol) || git.protocol !== 'https:' || git.hostname !== 'github.com' || git.pathname.split('/').filter(Boolean).length < 2)
+                    throw Error('Please enter a valid website and GitHub repository URL.');
+            } catch (err) {
+                status.textContent = err.message;
+                return;
+            }
+            button.disabled = true;
+            status.textContent = 'Submitting…';
+            try {
+                const response = await fetch(ENDPOINT, {
+                    method: 'POST',
+                    body: new URLSearchParams(data)
+                });
+                const result = await response.json();
+                if (!response.ok || !result.ok) throw Error(result.error || 'Submission failed.');
+                form.reset();
+                status.textContent = 'Thank you! Your project has been successfully received.';
+            } catch (err) {
+                status.textContent = 'Could not confirm submission. Please try again or contact the workshop organizer.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
